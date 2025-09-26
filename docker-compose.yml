@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: velib
+      POSTGRES_PASSWORD: velib
+      POSTGRES_DB: velib
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  etl:
+    build: ./etl
+    restart: on-failure
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_NAME: velib
+      DB_USER: velib
+      DB_PASS: velib
+  frontend:
+    build: ./frontend
+    depends_on:
+      - db
+    ports:
+      - "8083:8080"
+    environment:
+      DB_HOST: db
+      DB_NAME: velib
+      DB_USER: velib
+      DB_PASS: velib
+
+volumes:
+  db_data:
